@@ -59,16 +59,16 @@ class MetaDeAhorro {
 // =====================================================
 const CLAVE_METAS = "simuladorAhorro_metas";
 const CLAVE_AHORRO = "simuladorAhorro_ahorroMensual";
-const AHORRO_INICIAL = 15000;
+const AHORRO_INICIAL = 85000;
 
 // Datos de ejemplo: se usan solo la primera vez (cuando el storage está vacío)
 // o cuando el usuario restablece los datos.
 const METAS_DE_EJEMPLO = [
-    { id: 1, nombre: "Fondo de emergencia", montoObjetivo: 300000, montoAhorrado: 120000 },
-    { id: 2, nombre: "Curso de inglés", montoObjetivo: 90000, montoAhorrado: 45000 },
-    { id: 3, nombre: "Notebook", montoObjetivo: 800000, montoAhorrado: 0 },
-    { id: 4, nombre: "Vacaciones", montoObjetivo: 500000, montoAhorrado: 50000 },
-    { id: 5, nombre: "Bicicleta", montoObjetivo: 250000, montoAhorrado: 250000 }
+    { id: 1, nombre: "Dron DJI Mini 4 Pro", montoObjetivo: 1380000, montoAhorrado: 415000 },
+    { id: 2, nombre: "Parlantes JBL para eventos", montoObjetivo: 960000, montoAhorrado: 230000 },
+    { id: 3, nombre: "Monitor para programar", montoObjetivo: 310000, montoAhorrado: 98000 },
+    { id: 4, nombre: "Hosting y dominio", montoObjetivo: 147500, montoAhorrado: 60000 },
+    { id: 5, nombre: "Curso de ciberseguridad", montoObjetivo: 385000, montoAhorrado: 385000 }
 ];
 
 // Convierte objetos "planos" (como vienen de JSON.parse) en instancias de la clase,
@@ -131,14 +131,14 @@ function obtenerMetasGuardadas() {
 
 // Catálogo de ideas de metas (simula una respuesta de un servidor)
 const IDEAS_DE_METAS = [
-    { icono: "📱", nombre: "Celular nuevo", montoObjetivo: 450000 },
-    { icono: "🎮", nombre: "Consola", montoObjetivo: 700000 },
-    { icono: "✈️", nombre: "Viaje", montoObjetivo: 1200000 },
-    { icono: "🏠", nombre: "Mudanza", montoObjetivo: 900000 },
-    { icono: "🎓", nombre: "Curso online", montoObjetivo: 120000 },
-    { icono: "🚗", nombre: "Auto", montoObjetivo: 8000000 },
-    { icono: "🎸", nombre: "Guitarra", montoObjetivo: 300000 },
-    { icono: "🛋️", nombre: "Sillón", montoObjetivo: 400000 }
+    { nombre: "Consola de sonido", montoObjetivo: 690000 },
+    { nombre: "Micrófonos inalámbricos", montoObjetivo: 245000 },
+    { nombre: "Baterías extra para el dron", montoObjetivo: 312000 },
+    { nombre: "Máquina de humo", montoObjetivo: 167000 },
+    { nombre: "Disco SSD externo de 1 TB", montoObjetivo: 138000 },
+    { nombre: "Teclado mecánico", montoObjetivo: 89500 },
+    { nombre: "Silla para el escritorio", montoObjetivo: 274000 },
+    { nombre: "Router Wi-Fi 6", montoObjetivo: 96000 }
 ];
 
 // Devuelve una PROMESA con las ideas. A veces el "servidor" no responde y se RECHAZA,
@@ -204,8 +204,8 @@ const contenedorIdeas = document.getElementById("contenedor-ideas");
 // Da formato de pesos argentinos: 45000 -> $45.000
 const formatearPesos = (monto) => "$" + monto.toLocaleString("es-AR");
 
-// Deja la primera letra en mayúscula: "  auto " -> "Auto"
-const normalizarTexto = (texto) => texto.trim().charAt(0).toUpperCase() + texto.trim().slice(1).toLowerCase();
+// Saca los espacios de los costados y pone la primera letra en mayúscula: "  dron DJI " -> "Dron DJI"
+const normalizarTexto = (texto) => texto.trim().charAt(0).toUpperCase() + texto.trim().slice(1);
 
 // Escribe "1 mes" o "5 meses" según corresponda
 const textoMeses = (cantidad) => cantidad === 1 ? "1 mes" : cantidad + " meses";
@@ -213,7 +213,7 @@ const textoMeses = (cantidad) => cantidad === 1 ? "1 mes" : cantidad + " meses";
 // Evita que un texto escrito por el usuario se interprete como HTML
 const escaparHTML = (texto) => texto.replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-// Muestra un mensaje en pantalla (tipo: "exito" o "error") y lo oculta a los 3 segundos
+// Muestra un mensaje en pantalla (tipo: "exito", "aviso" o "error") y lo oculta a los 3 segundos
 function mostrarMensaje(texto, tipo) {
     mensaje.textContent = texto;
     mensaje.className = "mensaje " + tipo;
@@ -229,6 +229,11 @@ function resaltarMeta(id) {
     const tarjeta = document.querySelector(`.tarjeta[data-id="${id}"]`);
     if (tarjeta) {
         tarjeta.classList.add("resaltada");
+
+        // A los 2 segundos le sacamos el resaltado
+        setTimeout(() => {
+            tarjeta.classList.remove("resaltada");
+        }, 2000);
     }
 }
 
@@ -297,7 +302,7 @@ function obtenerMetasVisibles() {
 function renderizarMetas() {
     // Mientras la promesa no terminó, mostramos un aviso de carga
     if (cargando) {
-        contenedorMetas.innerHTML = `<p class="cargando vacio"><span class="spinner"></span> ⏳ Cargando tus metas...</p>`;
+        contenedorMetas.innerHTML = `<p class="cargando vacio"><span class="spinner"></span> Cargando tus metas...</p>`;
         return;
     }
 
@@ -306,8 +311,17 @@ function renderizarMetas() {
     // Limpiamos el contenedor antes de volver a dibujar
     contenedorMetas.innerHTML = "";
 
+    // Si no hay nada para mostrar, avisamos en pantalla por qué
     if (metasVisibles.length === 0) {
-        contenedorMetas.innerHTML = `<p class="vacio">No hay metas para mostrar.</p>`;
+        const textoBuscado = inputBuscar.value.trim();
+
+        if (metasDeAhorro.length === 0) {
+            contenedorMetas.innerHTML = `<p class="vacio">Todavía no tenés metas. ¡Agregá la primera!</p>`;
+        } else if (textoBuscado !== "") {
+            contenedorMetas.innerHTML = `<p class="vacio">No se encontró ninguna meta con "${escaparHTML(textoBuscado)}".</p>`;
+        } else {
+            contenedorMetas.innerHTML = `<p class="vacio">No hay metas que cumplan ese filtro.</p>`;
+        }
         return;
     }
 
@@ -321,8 +335,8 @@ function renderizarMetas() {
 
         // Operador TERNARIO: un texto u otro según si la meta está cumplida
         const detalle = cumplida
-            ? "🎉 ¡Meta cumplida!"
-            : `Te faltan ${formatearPesos(meta.calcularFaltante())} → ${textoMeses(meta.calcularMesesRestantes(ahorroMensual))}`;
+            ? "¡Meta cumplida!"
+            : `Te faltan ${formatearPesos(meta.calcularFaltante())} (unos ${textoMeses(meta.calcularMesesRestantes(ahorroMensual))})`;
 
         const zonaAporte = cumplida
             ? ""
@@ -432,7 +446,7 @@ function agregarMeta() {
 
     sincronizar();
     resaltarMeta(nuevaMeta.id);
-    mostrarMensaje(`Meta "${nombre}" agregada ✅`, "exito");
+    mostrarMensaje(`Se agregó la meta "${nombre}".`, "exito");
 
     // Si la meta vino de una idea, sacamos esa idea de la lista (?. por si no existe)
     contenedorIdeas.querySelector(`.chip[data-nombre="${nombre}"]`)?.remove();
@@ -442,8 +456,7 @@ function agregarMeta() {
 // TRY / CATCH / FINALLY: si algo sale mal, lanzamos un error y el catch avisa al usuario.
 function aportarAMeta(id, inputAporte) {
     try {
-        // ?. : si por algún motivo no existe el input, no se rompe (devuelve undefined)
-        const monto = parseFloat(inputAporte?.value);
+        const monto = parseFloat(inputAporte.value);
         const meta = metasDeAhorro.find((m) => m.id === id); // find: trae el objeto por su id
 
         if (meta === undefined) {
@@ -459,28 +472,31 @@ function aportarAMeta(id, inputAporte) {
 
         // TERNARIO en lugar de un if-else simple
         const texto = meta.estaCumplida()
-            ? `🎉 ¡Felicitaciones! Cumpliste la meta "${meta.nombre}".`
+            ? `¡Felicitaciones! Cumpliste la meta "${meta.nombre}".`
             : `Aportaste ${formatearPesos(monto)} a "${meta.nombre}". Llevás ${meta.calcularPorcentaje()}%.`;
 
         mostrarMensaje(texto, "exito");
     } catch (error) {
-        mostrarMensaje(`⚠️ No se pudo procesar el aporte: ${error.message}`, "error");
+        mostrarMensaje(`No se pudo procesar el aporte: ${error.message}`, "error");
     } finally {
         // Se ejecuta SIEMPRE: haya salido bien o mal, dejamos el campo vacío
-        if (inputAporte) {
-            inputAporte.value = "";
-        }
+        inputAporte.value = "";
     }
 }
 
 // Quita una meta del array y del storage (BORRA el dato guardado)
 function eliminarMeta(id) {
     const indice = metasDeAhorro.findIndex((meta) => meta.id === id); // findIndex: posición en el array
+
+    // Si no la encuentra, findIndex devuelve -1 y no hacemos nada
+    if (indice === -1) {
+        return;
+    }
+
     const [eliminada] = metasDeAhorro.splice(indice, 1); // destructuring de array: el primer elemento
 
     sincronizar();
-    // ?. por si la meta ya no estaba (eliminada sería undefined)
-    mostrarMensaje(`Se eliminó la meta "${eliminada?.nombre ?? "desconocida"}".`, "error");
+    mostrarMensaje(`Se eliminó la meta "${eliminada.nombre}" correctamente.`, "aviso");
 }
 
 // Borra todo lo guardado en el storage y vuelve a los datos de ejemplo
@@ -518,7 +534,7 @@ function programarRecordatorio() {
         if (pendientes.length === 0) {
             textoRecordatorio.textContent = metasDeAhorro.length === 0
                 ? "Todavía no cargaste metas. ¡Agregá la primera y empezá a ahorrar!"
-                : "¡Cumpliste todas tus metas! Es un buen momento para ponerte una nueva. 🎉";
+                : "¡Cumpliste todas tus metas! Es un buen momento para ponerte una nueva.";
         } else {
             // La meta a la que le falta menos dinero
             const masCercana = [...pendientes].sort((a, b) => a.calcularFaltante() - b.calcularFaltante())[0];
@@ -540,11 +556,11 @@ async function iniciarSimulador() {
 
     try {
         metasDeAhorro = await obtenerMetasGuardadas();
-        mostrarMensaje(`✔️ ${metasDeAhorro.length} metas cargadas.`, "exito");
+        mostrarMensaje(`Se cargaron ${metasDeAhorro.length} metas.`, "exito");
     } catch (error) {
         // Si la promesa se rechaza, avisamos y usamos las metas de ejemplo
         metasDeAhorro = crearMetas(METAS_DE_EJEMPLO);
-        mostrarMensaje(`⚠️ ${error.message} Se cargaron las metas de ejemplo.`, "error");
+        mostrarMensaje(`${error.message} Se cargaron las metas de ejemplo.`, "error");
     } finally {
         // Se ejecuta SIEMPRE: termine bien o mal la carga
         cargando = false;
@@ -557,7 +573,7 @@ async function iniciarSimulador() {
 // IDEAS DE METAS con async/await: se cargan cuando el usuario toca el botón
 async function cargarIdeas() {
     btnIdeas.disabled = true;
-    contenedorIdeas.innerHTML = `<p class="cargando"><span class="spinner"></span> ⏳ Buscando ideas...</p>`;
+    contenedorIdeas.innerHTML = `<p class="cargando"><span class="spinner"></span> Buscando ideas...</p>`;
 
     try {
         const ideas = await obtenerIdeasDeMetas();
@@ -568,19 +584,19 @@ async function cargarIdeas() {
         );
 
         contenedorIdeas.innerHTML = nuevas.length === 0
-            ? `<p class="texto-suave">Ya tenés todas las ideas en tu lista. 👏</p>`
-            : `<p class="texto-suave">✔️ ${nuevas.length} ideas cargadas. Tocá una para completar el formulario:</p>
+            ? `<p class="texto-suave">Ya tenés todas las ideas en tu lista.</p>`
+            : `<p class="texto-suave">Se cargaron ${nuevas.length} ideas. Tocá una para completar el formulario:</p>
                <div class="ideas">
-                   ${nuevas.map(({ icono, nombre, montoObjetivo }) => `
+                   ${nuevas.map(({ nombre, montoObjetivo }) => `
                        <button type="button" class="chip" data-nombre="${nombre}" data-monto="${montoObjetivo}">
-                           ${icono} ${nombre} · ${formatearPesos(montoObjetivo)}
+                           ${nombre} · ${formatearPesos(montoObjetivo)}
                        </button>`).join("")}
                </div>`;
     } catch (error) {
-        contenedorIdeas.innerHTML = `<p class="aviso-error">⚠️ ${error.message} Intentá de nuevo.</p>`;
+        contenedorIdeas.innerHTML = `<p class="aviso-error">${error.message} Intentá de nuevo.</p>`;
     } finally {
         btnIdeas.disabled = false;
-        btnIdeas.textContent = "💡 Ver otras ideas";
+        btnIdeas.textContent = "Ver otras ideas";
     }
 }
 

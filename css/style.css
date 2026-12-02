@@ -121,6 +121,16 @@ select:focus {
     background-color: var(--verde-oscuro);
 }
 
+.btn-eliminar {
+    background-color: var(--rojo-claro);
+    color: var(--rojo);
+}
+
+.btn-eliminar:hover {
+    background-color: var(--rojo);
+    color: var(--blanco);
+}
+
 .btn-secundario {
     background-color: transparent;
     color: var(--texto-suave);
@@ -131,16 +141,6 @@ select:focus {
 .btn-secundario:hover {
     background-color: var(--rojo-claro);
     color: var(--rojo);
-}
-
-.btn-eliminar {
-    background-color: var(--rojo-claro);
-    color: var(--rojo);
-}
-
-.btn-eliminar:hover {
-    background-color: var(--rojo);
-    color: var(--blanco);
 }
 
 /* ---------- FORMULARIO ---------- */
@@ -183,6 +183,12 @@ select:focus {
     background-color: var(--rojo-claro);
     color: var(--rojo);
     border-left: 5px solid var(--rojo);
+}
+
+.mensaje.aviso {
+    background-color: #fff6e0;
+    color: #8a5a00;
+    border-left: 5px solid var(--amarillo);
 }
 
 .oculto {
@@ -301,8 +307,27 @@ select:focus {
     }
 }
 
+/* ---------- RESPONSIVE (celulares) ---------- */
+@media (max-width: 700px) {
+    .formulario,
+    .herramientas,
+    .lista-metas,
+    .resumen {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .formulario .check,
+    #input-buscar {
+        grid-column: 1 / -1;
+    }
+
+    .lista-metas {
+        grid-template-columns: 1fr;
+    }
+}
+
 /* ---------- RECORDATORIO (aparece con setTimeout) ---------- */
-.aviso {
+.recordatorio {
     display: flex;
     align-items: flex-start;
     gap: 12px;
@@ -313,22 +338,18 @@ select:focus {
     animation: aparecer 0.4s ease;
 }
 
-.aviso.oculto {
+.recordatorio.oculto {
     display: none;
 }
 
-.aviso-icono {
-    font-size: 1.5rem;
-}
-
-.aviso div {
+.recordatorio div {
     flex: 1;
 }
 
 .btn-cerrar {
     background: none;
     border: none;
-    font-size: 1.1rem;
+    font-size: 0.9rem;
     color: var(--texto-suave);
     cursor: pointer;
 }

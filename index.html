@@ -9,29 +9,28 @@
 </head>
 <body>
     <header class="encabezado">
-        <h1>💰 Simulador de Ahorro Personal</h1>
+        <h1>Simulador de Ahorro Personal</h1>
         <p>Cargá tus metas, aportá dinero y mirá cuánto te falta para cumplirlas.</p>
     </header>
 
     <main class="contenedor">
+        <!-- Mensajes de feedback para el usuario -->
+        <div id="mensaje" class="mensaje oculto"></div>
+
         <!-- Recordatorio que aparece unos segundos después de entrar (setTimeout) -->
-        <div id="recordatorio" class="aviso oculto">
-            <span class="aviso-icono">🔔</span>
+        <div id="recordatorio" class="recordatorio oculto">
             <div>
                 <strong>Recordatorio</strong>
                 <p id="texto-recordatorio"></p>
             </div>
-            <button type="button" id="btn-cerrar-recordatorio" class="btn-cerrar" aria-label="Cerrar recordatorio">✕</button>
+            <button type="button" id="btn-cerrar-recordatorio" class="btn-cerrar">Cerrar</button>
         </div>
-
-        <!-- Mensajes de feedback para el usuario -->
-        <div id="mensaje" class="mensaje oculto"></div>
 
         <!-- AHORRO MENSUAL -->
         <section class="panel">
             <h2>Mi ahorro mensual</h2>
             <div class="fila">
-                <input type="number" id="input-ahorro" placeholder="Ej: 15000" min="1">
+                <input type="number" id="input-ahorro" placeholder="Ej: 85000" min="1">
                 <button type="button" id="btn-ahorro" class="btn btn-principal">Guardar</button>
             </div>
             <p id="texto-ahorro" class="texto-suave"></p>
@@ -49,11 +48,11 @@
             <div class="formulario">
                 <label>
                     Nombre de la meta
-                    <input type="text" id="input-nombre" placeholder="Ej: Auto">
+                    <input type="text" id="input-nombre" placeholder="Ej: Luces para eventos">
                 </label>
                 <label>
                     ¿Cuánto necesitás?
-                    <input type="number" id="input-objetivo" placeholder="Ej: 500000" min="1">
+                    <input type="number" id="input-objetivo" placeholder="Ej: 420000" min="1">
                 </label>
                 <label>
                     ¿Cuánto tenés ahorrado? (opcional)
@@ -68,7 +67,7 @@
 
             <!-- Ideas de metas (se cargan con una promesa) -->
             <div class="zona-ideas">
-                <button type="button" id="btn-ideas" class="btn btn-secundario">💡 ¿No sabés qué meta ponerte? Ver ideas</button>
+                <button type="button" id="btn-ideas" class="btn btn-secundario">¿No sabés qué meta ponerte? Ver ideas</button>
                 <div id="contenedor-ideas"></div>
             </div>
         </section>
@@ -77,7 +76,7 @@
         <section class="panel">
             <h2>Mis metas</h2>
             <div class="herramientas">
-                <input type="text" id="input-buscar" placeholder="🔎 Buscar meta...">
+                <input type="text" id="input-buscar" placeholder="Buscar meta...">
                 <select id="select-filtro">
                     <option value="todas">Todas</option>
                     <option value="pendientes">Pendientes</option>
@@ -95,7 +94,7 @@
     </main>
 
     <footer class="pie">
-        <p>💾 Tus metas se guardan automáticamente en este navegador.</p>
+        <p>Tus metas se guardan automáticamente en este navegador.</p>
         <button type="button" id="btn-restablecer" class="btn btn-secundario">Borrar mis datos y restablecer el ejemplo</button>
         <p>Simulador de Ahorro · Pre-Entrega 9</p>
     </footer>
